@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreshShare — Donation Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#" aria-label="FreshShare home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><path d="M16 27V14M16 18c-7 0-10-4-10-10 7 0 10 3 10 10ZM16 14c0-7 4-10 10-10 0 7-3 10-10 10Z"/></svg>
+      </span>
+      <span>FreshShare</span>
+    </a>
+
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#overview" data-view="overview" data-role="store"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/></svg></span><span>Overview</span></a>
+      <a class="active" href="#donor" data-view="donor" data-role="store" aria-current="page"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span><span>New donation</span></a>
+      <a href="#inventory" data-view="inventory" data-role="store"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 7 9-4 9 4-9 4-9-4Z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg></span><span>Stock inventory</span></a>
+      <a href="#receiver" data-view="receiver" data-role="foodbank"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg></span><span>Incoming donations</span></a>
+      <a href="#history" data-view="history" data-role="store"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span>Donation history</span></a>
+      <a href="#profile" data-view="profile" data-role="store"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10h18v10H3zM2 10l2-6h16l2 6M8 20v-6h8v6M7 10v1m5-1v1m5-1v1"/></svg></span><span>Store profile</span></a>
+      <a href="#settings" data-view="settings"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></svg></span><span>Settings</span></a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="impact-card">
+        <span class="impact-label">Community impact</span>
+        <strong id="sidebarImpact">0 lbs</strong>
+        <span id="sidebarImpactNote">Includes reported weights</span>
+        <div class="impact-message">
+          <span class="impact-message-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><path d="m6.5 10 2.2 2.2 4.8-4.8"/></svg></span>
+          <span>Every donation makes a difference.</span>
+        </div>
+      </div>
+      <button class="store-switcher" type="button">
+        <span class="store-avatar" id="storeAvatar">FM</span>
+        <span><strong id="sidebarStoreName">FreshMart Market</strong><small id="sidebarStoreLocation">Downtown location</small></span>
+        <span class="chevron" aria-hidden="true"></span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="menu-button" id="menuButton" type="button" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <div class="perspective-switcher" role="group" aria-label="Choose organization perspective">
+        <button type="button" class="selected" data-perspective="store" aria-pressed="true">Store</button>
+        <button type="button" data-perspective="foodbank" aria-pressed="false">Food bank</button>
+      </div>
+      <div class="topbar-actions">
+        <div class="notification-wrap" id="notificationWrap">
+          <button class="icon-button" id="notificationButton" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notificationPanel">
+            <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+            <span class="notification-count hidden" id="notificationCount"></span>
+          </button>
+          <section class="notification-panel hidden" id="notificationPanel" aria-label="Notifications">
+            <div class="notification-heading">
+              <strong>Notifications</strong>
+              <button type="button" id="markAllRead">Mark all read</button>
+            </div>
+            <div class="notification-list" id="notificationList" aria-live="polite"></div>
+          </section>
+        </div>
+      </div>
+    </header>
+
+    <div class="content" id="donorView">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">DONATION CENTER</p>
+          <h1>Schedule a donation</h1>
+        </div>
+        <div class="draft-status"><span></span><span id="draftStatusText">No saved draft</span></div>
+      </div>
+
+      <div class="layout">
+        <form class="donation-form" id="donationForm">
+          <section class="form-section">
+            <div class="section-title">
+              <span class="step">1</span>
+              <div>
+                <h2>Choose your food bank</h2>
+                <p>Select a location to receive this donation.</p>
+              </div>
+            </div>
+
+            <label class="field-label" for="foodBank">Food bank</label>
+            <div class="select-wrap">
+              <select id="foodBank" name="foodBank">
+                <option value="Harbor Community Food Bank">Harbor Community Food Bank</option>
+                <option value="Northside Pantry">Northside Pantry</option>
+                <option value="City Relief Center">City Relief Center</option>
+              </select>
+              <svg viewBox="0 0 20 20"><path d="m6 8 4 4 4-4"/></svg>
+            </div>
+            <div class="bank-info">
+              <span class="bank-icon">
+                <svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-4 7 4v12M9 21v-7h6v7M8 12h.01M16 12h.01"/></svg>
+              </span>
+              <div>
+                <strong id="bankName">Harbor Community Food Bank</strong>
+                <span id="bankAddress">1840 Harbor Avenue · 3.9 km away</span>
+              </div>
+              <span class="status-badge" id="bankAvailabilityBadge">Accepting today</span>
+            </div>
+            <p class="availability-hint" id="bankAvailabilityHint" aria-live="polite"></p>
+          </section>
+
+          <section class="form-section">
+            <div class="section-title">
+              <span class="step">2</span>
+              <div>
+                <h2>Add donation details</h2>
+                <p>Tell us what you can provide.</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label class="field-label" for="itemName">Item or category</label>
+                <input id="itemName" name="itemName" type="text" placeholder="e.g. Fresh produce" required>
+              </div>
+              <div class="field">
+                <label class="field-label" for="quantity">Quantity</label>
+                <div class="quantity-input">
+                  <input id="quantity" name="quantity" type="number" min="1" placeholder="40" required>
+                  <div class="select-wrap compact">
+                    <select id="unit" name="unit" aria-label="Unit">
+                      <option>lbs</option>
+                      <option>boxes</option>
+                      <option>bags</option>
+                      <option>cases</option>
+                    </select>
+                    <svg viewBox="0 0 20 20"><path d="m6 8 4 4 4-4"/></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="field total-weight-field hidden" id="totalWeightField">
+              <label class="field-label" for="totalWeight">Total donation weight</label>
+              <div class="weight-input">
+                <input id="totalWeight" name="totalWeight" type="number" min="0.1" step="0.1" placeholder="e.g. 40">
+                <span>lbs total</span>
+              </div>
+              <p>Enter the combined weight of all the boxes, bags, or cases.</p>
+            </div>
+
+            <div class="category-row">
+              <label class="field-label">Category</label>
+              <div class="category-options" id="categoryOptions">
+                <button type="button" class="category-chip active" data-category="Produce"><span class="category-mark">PR</span><span>Produce</span></button>
+                <button type="button" class="category-chip" data-category="Bakery"><span class="category-mark">BA</span><span>Bakery</span></button>
+                <button type="button" class="category-chip" data-category="Dairy"><span class="category-mark">DA</span><span>Dairy</span></button>
+                <button type="button" class="category-chip" data-category="Protein"><span class="category-mark">PT</span><span>Protein</span></button>
+                <button type="button" class="category-chip" data-category="Packaged"><span class="category-mark">PK</span><span>Packaged</span></button>
+              </div>
+              <input type="hidden" id="category" name="category" value="Produce">
+            </div>
+
+            <div class="field notes-field">
+              <label class="field-label" for="notes">Special instructions <span>Optional</span></label>
+              <textarea id="notes" name="notes" rows="3" placeholder="Add packing, allergen, or storage notes"></textarea>
+            </div>
+          </section>
+
+          <section class="form-section schedule-section">
+            <div class="section-title">
+              <span class="step">3</span>
+              <div>
+                <h2>Schedule pickup</h2>
+              <p>The food bank will collect your donation during this window.</p>
+              </div>
+            </div>
+
+            <div class="schedule-grid">
+              <div class="field">
+                <label class="field-label" for="pickupDate">Date</label>
+                <input id="pickupDate" name="pickupDate" type="date" required>
+              </div>
+              <div class="field">
+                <label class="field-label" for="pickupTime">Pickup window</label>
+                <div class="select-wrap">
+                  <select id="pickupTime" name="pickupTime">
+                    <option>9:00 AM – 11:00 AM</option>
+                    <option>11:00 AM – 1:00 PM</option>
+                    <option>1:00 PM – 3:00 PM</option>
+                    <option>3:00 PM – 5:00 PM</option>
+                  </select>
+                  <svg viewBox="0 0 20 20"><path d="m6 8 4 4 4-4"/></svg>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div class="form-actions">
+            <button class="text-button hidden" type="button" id="discardDraftButton">Discard draft</button>
+            <button class="secondary-button" type="button" id="saveButton">Save draft</button>
+            <button class="primary-button" id="submitDonationButton" type="submit">Submit donation</button>
+          </div>
+        </form>
+
+        <aside class="summary-card">
+          <h3>Donation summary</h3>
+          <div class="summary-icon" aria-hidden="true">PR</div>
+          <div class="summary-main">
+            <strong id="summaryItem">Fresh produce</strong>
+            <span id="summaryQuantity">40 lbs</span>
+            <span class="summary-package-weight hidden" id="summaryPackageWeight"></span>
+          </div>
+          <div class="summary-divider"></div>
+          <dl>
+            <div>
+              <dt>Receiving at</dt>
+              <dd id="summaryBank">Harbor Community Food Bank</dd>
+            </div>
+            <div>
+              <dt>Pickup</dt>
+              <dd id="summaryPickup">Select date & time</dd>
+            </div>
+          </dl>
+          <div class="impact-preview">
+            <img class="impact-image" src="estimated-impact.png" alt="Dwayne Johnson seated behind a stack of pancakes">
+            <div>
+              <strong>Estimated impact</strong>
+              <span id="mealEstimateDisplay">About <b id="mealEstimate">33</b> meals</span>
+              <span class="hidden" id="mealEstimateMissing">Enter package weight to estimate meals</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <div class="content hidden" id="overviewView">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">STORE OVERVIEW</p>
+          <h1>Your community impact</h1>
+        </div>
+        <button class="primary-button" type="button" data-open-view="donor">+ New donation</button>
+      </div>
+      <div class="overview-stats">
+        <article class="receiver-stat"><span>Donations submitted</span><strong id="overviewDonationCount">0</strong><small>All time in this browser</small></article>
+        <article class="receiver-stat"><span>Food rescued</span><strong id="overviewPounds">0 lbs</strong><small id="overviewWeightNote">Includes reported weights</small></article>
+        <article class="receiver-stat"><span>Food bank partners</span><strong id="overviewPartnerCount">0</strong><small>Organizations reached</small></article>
+      </div>
+      <section class="inbox-panel">
+        <div class="inbox-heading">
+          <div><h2>Recent donations</h2><p>Your latest food bank contributions.</p></div>
+          <button class="text-button" type="button" data-open-view="history">View history</button>
+        </div>
+        <div id="overviewRecentList" class="donation-list"></div>
+      </section>
+    </div>
+
+    <div class="content receiver-view hidden" id="receiverView">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">RECEIVING DASHBOARD</p>
+          <h1>Incoming donations</h1>
+        </div>
+        <label class="receiver-bank-select">
+          <span>Viewing donations for</span>
+          <span class="select-wrap">
+            <select id="receiverFoodBank" aria-label="Food bank receiving donations">
+              <option value="Harbor Community Food Bank">Harbor Community Food Bank</option>
+              <option value="Northside Pantry">Northside Pantry</option>
+              <option value="City Relief Center">City Relief Center</option>
+            </select>
+            <svg viewBox="0 0 20 20"><path d="m6 8 4 4 4-4"/></svg>
+          </span>
+        </label>
+      </div>
+
+      <section class="availability-control" aria-label="Today's donation availability">
+        <span class="availability-indicator" id="availabilityIndicator"></span>
+        <div class="availability-copy">
+          <strong id="availabilityText">Accepting donations today</strong>
+          <span>This status is shown to stores when they schedule a pickup.</span>
+        </div>
+        <button class="availability-toggle" type="button" id="availabilityToggle">Stop accepting today</button>
+      </section>
+
+      <div class="receiver-stats">
+        <article class="receiver-stat"><span>New donations</span><strong id="receiverDonationCount">0</strong><small>Waiting for your team</small></article>
+        <article class="receiver-stat"><span>Food pledged</span><strong id="receiverPounds">0 lbs</strong><small id="receiverWeightNote">Includes reported weights</small></article>
+        <article class="receiver-stat"><span>Pickups in progress</span><strong id="receiverPickupCount">0</strong><small>Currently being collected</small></article>
+        <article class="receiver-stat"><span>Donating stores</span><strong id="receiverStoreCount">0</strong><small>Community partners</small></article>
+      </div>
+
+      <section class="inbox-panel">
+        <div class="inbox-heading">
+          <div><h2>Incoming donations</h2><p>Upcoming pickups are listed first. Filter by status, category, item, or store.</p></div>
+          <span class="live-badge"><span></span> Up to date</span>
+        </div>
+        <div class="receiver-filters" role="search" aria-label="Filter incoming donations">
+          <label class="receiver-search">
+            <span class="sr-only">Search incoming donations</span>
+            <input id="receiverSearch" type="search" placeholder="Search items, stores, or notes">
+          </label>
+          <label class="history-filter-select">
+            <span class="sr-only">Filter incoming donations by category</span>
+            <select id="receiverCategory">
+              <option value="all">All categories</option>
+              <option value="Produce">Produce</option>
+              <option value="Bakery">Bakery</option>
+              <option value="Dairy">Dairy</option>
+              <option value="Protein">Protein</option>
+              <option value="Packaged">Packaged</option>
+            </select>
+          </label>
+          <label class="history-filter-select">
+            <span class="sr-only">Filter incoming donations by status</span>
+            <select id="receiverStatus">
+              <option value="all">All statuses</option>
+              <option value="pending">Pending</option>
+              <option value="accepted">Accepted</option>
+              <option value="pickup_in_progress">Pickup in progress</option>
+              <option value="completed">Picked up · complete</option>
+              <option value="declined">Declined</option>
+            </select>
+          </label>
+          <button class="text-button receiver-clear" id="clearReceiverFilters" type="button">Clear filters</button>
+        </div>
+        <p class="history-results" id="receiverResults" role="status" aria-live="polite"></p>
+        <div id="donationList" class="donation-list" aria-live="polite"></div>
+        <div class="storage-notice">Demo mode: submissions are saved in this browser only. They are not shared across devices.</div>
+      </section>
+    </div>
+
+    <div class="content hidden" id="historyView">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">YOUR CONTRIBUTIONS</p>
+          <h1>Donation history</h1>
+        </div>
+        <button class="primary-button" type="button" data-open-view="donor">+ New donation</button>
+      </div>
+      <section class="inbox-panel">
+        <div class="inbox-heading">
+          <div><h2>Donation records</h2><p>Current pickups and completed donation logs.</p></div>
+          <div class="history-tools">
+            <span class="history-count" id="historyCount">0 donations</span>
+            <button class="text-button" id="exportHistoryButton" type="button">Download CSV</button>
+          </div>
+        </div>
+        <div class="history-tabs" role="tablist" aria-label="Donation history">
+          <button class="history-tab" id="pickupTab" type="button" role="tab" aria-selected="true" aria-controls="pickupPanel" data-history-tab="pickup">
+            For pickup <span class="history-tab-count" id="historyPickupCount">0</span>
+          </button>
+          <button class="history-tab" id="historyLogTab" type="button" role="tab" aria-selected="false" aria-controls="historyLogPanel" data-history-tab="log" tabindex="-1">
+            History log <span class="history-tab-count" id="historyLogCount">0</span>
+          </button>
+        </div>
+        <div class="history-filters" role="search" aria-label="Filter donation records">
+          <label class="history-search">
+            <span class="sr-only">Search donations</span>
+            <input id="historySearch" type="search" placeholder="Search items, partners, or notes">
+          </label>
+          <label class="history-filter-select">
+            <span class="sr-only">Filter by category</span>
+            <select id="historyCategory">
+              <option value="all">All categories</option>
+              <option value="Produce">Produce</option>
+              <option value="Bakery">Bakery</option>
+              <option value="Dairy">Dairy</option>
+              <option value="Protein">Protein</option>
+              <option value="Packaged">Packaged</option>
+            </select>
+          </label>
+          <label class="history-filter-select">
+            <span class="sr-only">Filter by status</span>
+            <select id="historyStatus">
+              <option value="all">All statuses</option>
+              <option value="pending">Pending</option>
+              <option value="accepted">Accepted</option>
+              <option value="pickup_in_progress">Pickup in progress</option>
+              <option value="completed">Picked up · complete</option>
+              <option value="declined">Declined</option>
+            </select>
+          </label>
+          <button class="text-button history-clear" id="clearHistoryFilters" type="button">Clear filters</button>
+        </div>
+        <p class="history-results" id="historyResults" role="status" aria-live="polite"></p>
+        <div id="pickupPanel" class="history-tabpanel" role="tabpanel" aria-labelledby="pickupTab">
+          <div id="pickupList" class="donation-list"></div>
+        </div>
+        <div id="historyLogPanel" class="history-tabpanel hidden" role="tabpanel" aria-labelledby="historyLogTab">
+          <div id="historyLogList" class="donation-list"></div>
+        </div>
+        <div class="storage-notice">History is stored locally in this browser and is not shared across devices.</div>
+      </section>
+    </div>
+
+    <div class="content hidden" id="inventoryView">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">STORE STOCK MANAGEMENT</p>
+          <h1>Stock inventory</h1>
+        </div>
+      </div>
+      <div class="overview-stats inventory-stats">
+        <article class="receiver-stat"><span>Items tracked</span><strong id="inventoryItemCount">0</strong><small>Current stock records</small></article>
+        <article class="receiver-stat"><span>Expiring soon</span><strong id="inventoryExpiringCount">0</strong><small>Due within 14 days</small></article>
+        <article class="receiver-stat"><span>Listed for pickup</span><strong id="inventoryListedCount">0</strong><small>Waiting for food bank response</small></article>
+      </div>
+      <section class="inbox-panel inventory-entry-panel">
+        <div class="inbox-heading">
+          <div><h2>Add stock item</h2><p>Track quantity and expiry date to plan food rescue ahead of time.</p></div>
+        </div>
+        <form class="inventory-entry-form" id="inventoryForm">
+          <div class="field">
+            <label class="field-label" for="inventoryItemName">Item name</label>
+            <input id="inventoryItemName" name="item" type="text" maxlength="100" placeholder="e.g. Fresh strawberries" required>
+          </div>
+          <div class="field">
+            <label class="field-label" for="inventoryCategory">Category</label>
+            <select id="inventoryCategory" name="category" required>
+              <option value="Produce">Produce</option>
+              <option value="Bakery">Bakery</option>
+              <option value="Dairy">Dairy</option>
+              <option value="Protein">Protein</option>
+              <option value="Packaged">Packaged</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="inventoryQuantity">Quantity</label>
+            <input id="inventoryQuantity" name="quantity" type="number" min="1" step="1" required>
+          </div>
+          <div class="field">
+            <label class="field-label" for="inventoryUnit">Unit</label>
+            <select id="inventoryUnit" name="unit">
+              <option value="lbs">lbs</option>
+              <option value="boxes">boxes</option>
+              <option value="bags">bags</option>
+              <option value="cases">cases</option>
+            </select>
+          </div>
+          <div class="field total-weight-field hidden" id="inventoryWeightField">
+            <label class="field-label" for="inventoryWeight">Combined weight</label>
+            <div class="weight-input">
+              <input id="inventoryWeight" name="weightLbs" type="number" min="0.1" step="0.1" placeholder="e.g. 25">
+              <span>lbs</span>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="inventoryExpiry">Expiration date</label>
+            <input id="inventoryExpiry" name="expirationDate" type="date" required>
+          </div>
+          <div class="field inventory-notes-field">
+            <label class="field-label" for="inventoryNotes">Stock notes <span>Optional</span></label>
+            <textarea id="inventoryNotes" name="notes" rows="2" maxlength="300" placeholder="Storage location or handling notes"></textarea>
+          </div>
+          <div class="inventory-form-actions">
+            <button class="primary-button" id="inventorySubmitButton" type="submit">Add to inventory</button>
+            <button class="secondary-button hidden" id="cancelInventoryEdit" type="button">Cancel edit</button>
+          </div>
+        </form>
+      </section>
+      <section class="inbox-panel inventory-list-panel">
+        <div class="inbox-heading">
+          <div><h2>Items in stock</h2><p>Notifications alert you within 14 days, again within 7 days, and on the expiry date.</p></div>
+          <span class="history-count" id="inventoryListCount">0 items</span>
+        </div>
+        <div id="inventoryList" class="inventory-list" aria-live="polite"></div>
+        <div class="storage-notice">Inventory and expiry reminders are stored locally. Reminders are generated when this app is open; they cannot alert you while it is closed.</div>
+      </section>
+    </div>
+
+    <div class="content hidden" id="profileView">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">PARTNER SETTINGS</p>
+          <h1>Store profile</h1>
+        </div>
+      </div>
+      <form class="profile-form" id="profileForm">
+        <div class="section-title">
+          <span class="step">1</span>
+          <div><h2>Organization details</h2><p>These details identify your store in donation records.</p></div>
+        </div>
+        <div class="profile-photo-field">
+          <div class="profile-photo-preview" id="profilePhotoPreview" aria-label="Store profile picture preview">
+            <span id="profilePhotoInitials">FM</span>
+            <img class="hidden" id="profilePhotoImage" alt="">
+          </div>
+          <div class="profile-photo-controls">
+            <strong>Store profile picture</strong>
+            <span>Choose a square logo or photo. Images are resized and stored in this browser.</span>
+            <div class="profile-photo-actions">
+              <button class="secondary-button" id="chooseProfilePhoto" type="button">Choose image</button>
+              <input class="hidden" id="profilePhotoInput" type="file" accept="image/png,image/jpeg,image/webp">
+              <button class="text-button" id="removeProfilePhoto" type="button">Remove picture</button>
+            </div>
+            <span class="profile-photo-status" id="profilePhotoStatus" role="status">No profile picture selected.</span>
+          </div>
+        </div>
+        <div class="profile-fields">
+          <div class="field">
+            <label class="field-label" for="profileStoreName">Store name</label>
+            <input id="profileStoreName" name="storeName" type="text" required maxlength="80">
+          </div>
+          <div class="field">
+            <label class="field-label" for="profileLocation">Location</label>
+            <input id="profileLocation" name="location" type="text" required maxlength="100">
+          </div>
+          <div class="field">
+            <label class="field-label" for="profileContact">Contact name</label>
+            <input id="profileContact" name="contact" type="text" maxlength="80">
+          </div>
+          <div class="field">
+            <label class="field-label" for="profileEmail">Contact email</label>
+            <input id="profileEmail" name="email" type="email" maxlength="120">
+          </div>
+          <div class="field">
+            <label class="field-label" for="profilePhone">Contact phone</label>
+            <input id="profilePhone" name="phone" type="tel" maxlength="40">
+          </div>
+        </div>
+        <div class="form-actions profile-actions">
+          <button class="primary-button" type="submit">Save profile</button>
+        </div>
+      </form>
+      <p class="profile-notice">Profile information is saved locally in this browser for this prototype.</p>
+    </div>
+
+    <div class="content hidden" id="settingsView">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">PERSONALIZE YOUR EXPERIENCE</p>
+          <h1>Settings</h1>
+        </div>
+      </div>
+      <section class="settings-panel" aria-labelledby="settingsAppearanceTitle">
+        <div class="settings-panel-heading">
+          <h2 id="settingsAppearanceTitle">Appearance</h2>
+          <p>Adjust how FreshShare looks and feels on this device.</p>
+        </div>
+        <div class="settings-grid">
+          <div class="settings-control">
+            <div class="settings-control-copy">
+              <label for="settingsTheme">Color theme</label>
+              <span>Choose a light or dark interface.</span>
+            </div>
+            <select class="settings-select" id="settingsTheme">
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </div>
+          <div class="settings-control">
+            <div class="settings-control-copy">
+              <label for="settingsAccent">Accent color</label>
+              <span>Change buttons, highlights, and navigation accents.</span>
+            </div>
+            <select class="settings-select" id="settingsAccent">
+              <option value="forest">Forest green</option>
+              <option value="ocean">Ocean blue</option>
+              <option value="terracotta">Terracotta</option>
+              <option value="plum">Plum</option>
+            </select>
+          </div>
+          <div class="settings-control">
+            <div class="settings-control-copy">
+              <label for="settingsTextSize">Text size</label>
+              <span>Make interface text smaller or larger.</span>
+            </div>
+            <select class="settings-select" id="settingsTextSize">
+              <option value="small">Small</option>
+              <option value="medium">Standard</option>
+              <option value="large">Large</option>
+            </select>
+          </div>
+          <div class="settings-control">
+            <div class="settings-control-copy">
+              <label for="settingsSpacing">Layout spacing</label>
+              <span>Choose comfortable or compact spacing.</span>
+            </div>
+            <select class="settings-select" id="settingsSpacing">
+              <option value="comfortable">Comfortable</option>
+              <option value="compact">Compact</option>
+            </select>
+          </div>
+          <label class="settings-control settings-motion-control" for="settingsReducedMotion">
+            <span class="settings-control-copy">
+              <span class="settings-control-label">Reduce motion</span>
+              <span>Limit interface transitions and animation.</span>
+            </span>
+            <input class="settings-checkbox" id="settingsReducedMotion" type="checkbox">
+          </label>
+        </div>
+        <div class="settings-footer">
+          <p class="settings-status" id="settingsStatus" role="status">Preferences are saved in this browser.</p>
+          <button class="secondary-button" id="resetSettings" type="button">Reset to defaults</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span>
+    <div><strong id="toastTitle">Donation submitted</strong><span id="toastText">The food bank has been notified.</span></div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
