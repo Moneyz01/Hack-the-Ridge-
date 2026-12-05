@@ -1,5 +1,5 @@
 # Hack-the-Ridge-
-// FreshShare helps grocery stores rescue surplus food before it goes to waste. Stores log stock and expiration dates, then turn eligible items into pickup offers for local food banks. Food banks can accept or decline, track pickups in progress, and confirm completed collections. By connecting inventory, pickup coordination, and donation history, FreshShare makes food rescue easier to organize and its community impact easier to see.
+ FreshShare helps grocery stores rescue surplus food before it goes to waste. Stores log stock and expiration dates, then turn eligible items into pickup offers for local food banks. Food banks can accept or decline, track pickups in progress, and confirm completed collections. By connecting inventory, pickup coordination, and donation history, FreshShare makes food rescue easier to organize and its community impact easier to see.
 
 What the prototype does
 Store and food-bank views: Stores create donation offers; food banks review incoming items and manage their pickup status.
